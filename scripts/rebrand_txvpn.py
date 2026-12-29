@@ -3,6 +3,7 @@
 from pathlib import Path
 import shutil
 import sys
+import re
 
 root = Path(sys.argv[1]).resolve()
 app = root / "app"
@@ -22,8 +23,19 @@ def replace(path: Path, pairs):
 replace(app / "pubspec.yaml", [
     ("name: arman_vpn", "name: txvpn"),
     ("description: Arman VPN", "description: TxVPN Android client"),
-    ("version: 1.0.24", "version: 0.1.0+1"),
 ])
+# Keep the upstream build number, but emit a valid Flutter version string.
+pubspec = app / "pubspec.yaml"
+pubspec_text = pubspec.read_text(encoding="utf-8")
+def fix_version(match):
+    builds = re.findall(r"\\+(\\d+)", match.group(0))
+    build = builds[-1] if builds else "1"
+    return f"version: 0.1.0+{build}"
+pubspec_text, version_count = re.subn(r"(?m)^version:\\s*.*$", fix_version, pubspec_text, count=1)
+if version_count != 1:
+    raise SystemExit("Could not find a single Flutter version line in pubspec.yaml")
+pubspec.write_text(pubspec_text, encoding="utf-8")
+
 for p in (app / "lib").rglob("*.dart"):
     replace(p, [("package:arman_vpn/", "package:txvpn/")])
 for p in (app / "lib" / "l10n").glob("app_*.arb"):
