@@ -92,12 +92,38 @@ replace(app / "lib/ui/overview_page.dart", [
 # The upstream launcher assets are otherwise retained and would show the
 # original upstream mark even when the in-app logo was replaced.
 try:
-    from PIL import Image, ImageDraw
+    from PIL import Image, ImageDraw, ImageFont, ImageFile
 except ImportError as exc:
     raise SystemExit("Pillow is required to generate TxVPN launcher icons") from exc
 
+# Some uploaded PNGs have a damaged/truncated image-data stream. Do not let a
+# broken artwork file abort the entire Android build: try Pillow's tolerant
+# decoder, then create a clean TxVPN fallback mark if the file is unrecoverable.
+try:
+    with Image.open(target_logo) as opened:
+        opened.load()
+        source = opened.convert("RGBA")
+except OSError:
+    try:
+        ImageFile.LOAD_TRUNCATED_IMAGES = True
+        with Image.open(target_logo) as opened:
+            opened.load()
+            source = opened.convert("RGBA")
+    except OSError:
+        size = 512
+        source = Image.new("RGBA", (size, size), (16, 19, 22, 255))
+        draw = ImageDraw.Draw(source)
+        draw.rounded_rectangle((36, 36, 476, 476), radius=104,
+                               fill=(35, 43, 49, 255),
+                               outline=(154, 164, 174, 255), width=10)
+        draw.text((size // 2, size // 2), "TX",
+                  anchor="mm", fill=(235, 239, 242, 255),
+                  font=ImageFont.truetype("DejaVuSans-Bold.ttf", 190))
+        draw.rounded_rectangle((162, 354, 350, 390), radius=18,
+                               fill=(154, 164, 174, 255))
+        source.save(target_logo, format="PNG", optimize=True)
+
 res = app / "android/app/src/main/res"
-with Image.open(target_logo).convert("RGBA") as source:
     for density, scale in [("mdpi", 1), ("hdpi", 1.5), ("xhdpi", 2),
                            ("xxhdpi", 3), ("xxxhdpi", 4)]:
         size = round(108 * scale)
