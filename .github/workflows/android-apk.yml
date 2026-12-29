@@ -1,0 +1,91 @@
+name: Build TxVPN Android APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout TxVPN build scripts
+        uses: actions/checkout@v4
+
+      - name: Download pinned upstream source
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/upstream"
+          curl --fail --location --retry 3 \
+            https://github.com/armanlife/arman-vpn-client/archive/refs/tags/v1.0.24.zip \
+            --output "$RUNNER_TEMP/arman-vpn-client-v1.0.24.zip"
+          unzip -q "$RUNNER_TEMP/arman-vpn-client-v1.0.24.zip" -d "$RUNNER_TEMP/upstream"
+          echo "SOURCE_ROOT=$RUNNER_TEMP/upstream/arman-vpn-client-1.0.24" >> "$GITHUB_ENV"
+          test -f "$RUNNER_TEMP/upstream/arman-vpn-client-1.0.24/core/go.mod"
+          test -f "$RUNNER_TEMP/upstream/arman-vpn-client-1.0.24/app/pubspec.yaml"
+
+      - name: Apply TxVPN branding
+        run: python scripts/rebrand_txvpn.py "$SOURCE_ROOT"
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Set up Go from the core module
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: ${{ env.SOURCE_ROOT }}/core/go.mod
+          cache-dependency-path: ${{ env.SOURCE_ROOT }}/core/go.sum
+
+      - name: Install Android NDK required by the source
+        shell: bash
+        run: |
+          set -euo pipefail
+          NDK_VERSION="$(python -c 'import re,pathlib,os; p=pathlib.Path(os.environ["SOURCE_ROOT"])/"app/android/app/build.gradle.kts"; s=p.read_text(); m=re.search(r"ndkVersion\\s*=\\s*[\"\\x27]([^\"\\x27]+)", s); print(m.group(1) if m else "27.0.12077973")')"
+          yes | sdkmanager --licenses >/dev/null
+          sdkmanager "ndk;$NDK_VERSION"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_ROOT=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
+
+      - name: Build Go mobile core
+        shell: bash
+        run: |
+          set -euo pipefail
+          go install golang.org/x/mobile/cmd/gomobile@latest
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+          export PATH="$(go env GOPATH)/bin:$PATH"
+          gomobile init
+          mkdir -p "$SOURCE_ROOT/app/android/app/libs"
+          cd "$SOURCE_ROOT/core"
+          gomobile bind -target=android -androidapi 24 -o ../app/android/app/libs/core.aar ./mobile
+          test -s ../app/android/app/libs/core.aar
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Resolve Flutter dependencies
+        working-directory: ${{ env.SOURCE_ROOT }}/app
+        run: flutter pub get
+
+      - name: Build release APKs
+        working-directory: ${{ env.SOURCE_ROOT }}/app
+        run: flutter build apk --release --split-per-abi
+
+      - name: Upload APK artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: TxVPN-Android-APK
+          path: ${{ env.SOURCE_ROOT }}/app/build/app/outputs/flutter-apk/*.apk
+          if-no-files-found: error
+          retention-days: 14
