@@ -22,7 +22,7 @@
 
 ## فارسی | معرفی TxVPN
 
-**TxVPN** یک پروژه کلاینت VPN برای اندروید است که هدف آن ارائه رابطی مدرن، سریع، روان و قابل‌استفاده به زبان فارسی و انگلیسی است. این مخزن بر پایه نسخه مشخصی از پروژه متن‌باز Arman VPN ساخته می‌شود و تغییرات برند و بسته‌بندی اندروید TxVPN را در فرایند CI اعمال می‌کند.
+**TxVPN** یک پروژه مستقل کلاینت VPN برای اندروید است که هدف آن ارائه رابطی مدرن، سریع، روان و قابل‌استفاده به زبان فارسی و انگلیسی است.
 
 > **وضعیت پروژه:** این پروژه در حال توسعه است. وجود قابلیت در این سند به معنی پیاده‌سازی یا آزمایش موفق آن در نسخه منتشرشده نیست. وضعیت واقعی هر قابلیت باید با کد و خروجی آخرین GitHub Actions بررسی شود.
 
@@ -84,13 +84,13 @@ TxVPN باید فهرست موقعیت‌ها را از API هسته VPN دری�
 
 ### محدودیت حساب‌ها و سرویس‌دهنده
 
-سقف حجم، تعداد دستگاه‌ها و تاریخ انقضا فقط زمانی قابل اعمال واقعی هستند که سرویس‌دهنده یا بک‌اند مجاز از آن‌ها پشتیبانی کند. نمایش گزینه در برنامه به‌تنهایی محدودیت سمت سرور ایجاد نمی‌کند. این مخزن ادعا نمی‌کند که حساب‌های Mozilla/Firefox امکان ساخت اشتراک سفارشی TxVPN را فراهم می‌کنند.
+سقف حجم، تعداد دستگاه‌ها و تاریخ انقضا فقط زمانی قابل اعمال واقعی هستند که سرویس‌دهنده یا بک‌اند مجاز از آن‌ها پشتیبانی کند. نمایش گزینه در برنامه به‌تنهایی محدودیت سمت سرور ایجاد نمی‌کند.
 
 ---
 
 ## English | About
 
-**TxVPN** is an Android VPN-client project focused on a modern, responsive interface, real server-location information, and English/Persian localization. It is based on a pinned release of the open-source Arman VPN project. The repository applies TxVPN branding and Android package changes during the CI build.
+**TxVPN** is an independent Android VPN-client project focused on a modern, responsive interface, real server-location information, and English/Persian localization.
 
 > **Development status:** TxVPN is under development. A feature described here is not necessarily implemented or release-ready. Check the source code and the latest workflow run for verified status.
 
@@ -133,7 +133,7 @@ Only formats supported by the selected core should be advertised. Sensitive valu
 
 ### Provider-side limits
 
-Quota, device-count and expiry enforcement require an authorized provider or backend integration. Client-side settings alone cannot enforce server-side restrictions. This project does not claim that Mozilla/Firefox accounts provide custom TxVPN subscriptions or configurable limits.
+Quota, device-count and expiry enforcement require an authorized provider or backend integration. Client-side settings alone cannot enforce server-side restrictions.
 
 ---
 
@@ -180,15 +180,9 @@ The CI workflow currently uses:
 
 The generated `core.aar` is created during CI and is not committed to this repository.
 
-## Upstream project and license
+## License
 
-TxVPN is derived from **armanlife/arman-vpn-client**, pinned to release **v1.0.24**. The upstream project is licensed under **GNU General Public License v3.0 (GPL-3.0)**.
-
-- Upstream source: https://github.com/armanlife/arman-vpn-client
-- Upstream release: https://github.com/armanlife/arman-vpn-client/releases/tag/v1.0.24
-- License: see the upstream `LICENSE` file and preserve all required copyright and license notices in redistributed builds.
-
-TxVPN is an independent, unofficial project and is not affiliated with or endorsed by Mozilla or Firefox. Product names and trademarks remain the property of their respective owners.
+This repository is distributed under **GNU General Public License v3.0 (GPL-3.0)**. See the repository's `LICENSE` file for the license terms. Required copyright and license notices in source files and redistributed builds must remain intact.
 
 ## Security and privacy principles
 
