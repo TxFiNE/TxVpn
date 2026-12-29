@@ -47,4 +47,76 @@ for p in (app/"android").rglob("*.pro"): replace(p,[("com.arman.firefoxvpn","com
 "This is a branded development baseline, not a completed TXcfg subscription system. "
 "Quota, device-count, and expiry enforcement require an authorized provider/backend integration. "
 "Preserve the upstream GPL-3.0 license and notices.\n",encoding="utf-8")
-print(f"Prepared TxVPN source at {root}")
+
+# Apply the repository-owned TxVPN logo to the actual downloaded Flutter project.
+# The build downloads upstream into RUNNER_TEMP, so changing only the repository
+# README/assets would otherwise never affect the APK.
+repo_root = Path(__file__).resolve().parents[1]
+brand_logo = repo_root / "app" / "assets" / "logo.png"
+target_logo = app / "assets" / "logo.png"
+if not brand_logo.is_file():
+    raise SystemExit(f"TxVPN logo is missing: {brand_logo}")
+target_logo.parent.mkdir(parents=True, exist_ok=True)
+shutil.copy2(brand_logo, target_logo)
+
+# The phone home screen has its own palette in widgets.dart and overview_page.dart.
+# Change those actual mobile colors, not only the desktop Material theme.
+replace(app / "lib/ui/widgets.dart", [
+    ("0xFF141B3D", "0xFF252B31"),
+    ("0xFF070A18", "0xFF101316"),
+    ("0xFF7C83FF", "0xFF9AA4AE"),
+    ("0xFF9AA3C7", "0xFFB2BAC2"),
+])
+replace(app / "lib/ui/overview_page.dart", [
+    # Dark phone-home palette
+    ("0xFF141B3D", "0xFF252B31"),
+    ("0xFF070A18", "0xFF101316"),
+    ("0xFF9AA3C7", "0xFFB2BAC2"),
+    ("0xFF7C83FF", "0xFF9AA4AE"),
+    ("0xFF2EA8FF", "0xFF77838E"),
+    ("0xFFB45CFF", "0xFFABB4BC"),
+    ("0xFF262E5A", "0xFF303840"),
+    ("0xFF161C3C", "0xFF1B2228"),
+    # Light phone-home palette
+    ("0xFFE9EEFF", "0xFFF0F2F4"),
+    ("0xFFF9FAFF", "0xFFFFFFFF"),
+    ("0xFF151A35", "0xFF242A30"),
+    ("0xFF646C92", "0xFF68727C"),
+    ("0xFF6A5CF0", "0xFF77838E"),
+    ("0xFF38B6FF", "0xFF9AA4AE"),
+    ("0xFFFF7EB6", "0xFFBEC5CB"),
+    ("0xFFF0F2FF", "0xFFE8ECEF"),
+])
+
+# Generate Android launcher icons from the TxVPN logo for all densities.
+# The upstream launcher assets are otherwise retained and would show the
+# original upstream mark even when the in-app logo was replaced.
+try:
+    from PIL import Image, ImageDraw
+except ImportError as exc:
+    raise SystemExit("Pillow is required to generate TxVPN launcher icons") from exc
+
+res = app / "android/app/src/main/res"
+with Image.open(target_logo).convert("RGBA") as source:
+    for density, scale in [("mdpi", 1), ("hdpi", 1.5), ("xhdpi", 2),
+                           ("xxhdpi", 3), ("xxxhdpi", 4)]:
+        size = round(108 * scale)
+        folder = res / f"mipmap-{density}"
+        folder.mkdir(parents=True, exist_ok=True)
+        # Adaptive foreground: contain the complete logo inside the safe area.
+        foreground = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+        icon = source.copy()
+        icon.thumbnail((round(size * 0.72), round(size * 0.72)), Image.Resampling.LANCZOS)
+        foreground.alpha_composite(icon, ((size-icon.width)//2, (size-icon.height)//2))
+        foreground.save(folder / "ic_launcher_foreground.png", optimize=True)
+        Image.new("RGBA", (size, size), (16, 19, 22, 255)).save(
+            folder / "ic_launcher_background.png", optimize=True
+        )
+        legacy_size = round(48 * scale)
+        legacy = Image.new("RGBA", (legacy_size, legacy_size), (16, 19, 22, 255))
+        tile = source.copy()
+        tile.thumbnail((round(legacy_size * 0.82), round(legacy_size * 0.82)), Image.Resampling.LANCZOS)
+        legacy.alpha_composite(tile, ((legacy_size-tile.width)//2, (legacy_size-tile.height)//2))
+        legacy.save(folder / "ic_launcher.png", optimize=True)
+
+print(f"Prepared TxVPN source and applied repository branding at {root}")
