@@ -1,6 +1,8 @@
 name: Build TxVPN and CFG Manager Android APKs
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
