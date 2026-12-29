@@ -43,7 +43,6 @@ jobs:
         uses: actions/setup-go@v5
         with:
           go-version-file: ${{ env.SOURCE_ROOT }}/core/go.mod
-          cache-dependency-path: ${{ env.SOURCE_ROOT }}/core/go.sum
 
       - name: Install Android NDK required by the source
         shell: bash
