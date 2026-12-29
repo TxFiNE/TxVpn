@@ -27,6 +27,9 @@ jobs:
           test -f "$RUNNER_TEMP/upstream/arman-vpn-client-1.0.24/core/go.mod"
           test -f "$RUNNER_TEMP/upstream/arman-vpn-client-1.0.24/app/pubspec.yaml"
 
+      - name: Validate TxVPN rebrand script
+        run: python -m py_compile scripts/rebrand_txvpn.py
+
       - name: Install image tooling for TxVPN branding
         run: python -m pip install --disable-pip-version-check Pillow
 
