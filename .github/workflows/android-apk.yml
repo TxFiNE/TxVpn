@@ -50,7 +50,14 @@ jobs:
           set -euo pipefail
           NDK_VERSION="$(sed -nE 's/.*ndkVersion[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' "$SOURCE_ROOT/app/android/app/build.gradle.kts" | head -n1)"
           if [[ -z "$NDK_VERSION" ]]; then NDK_VERSION="27.0.12077973"; fi
+          set +o pipefail
           yes | sdkmanager --licenses >/dev/null
+          SDKMANAGER_STATUS=${PIPESTATUS[1]}
+          set -o pipefail
+          if [[ "$SDKMANAGER_STATUS" -ne 0 ]]; then
+            echo "sdkmanager --licenses failed with exit code $SDKMANAGER_STATUS"
+            exit "$SDKMANAGER_STATUS"
+          fi
           sdkmanager "ndk;$NDK_VERSION"
           echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
           echo "ANDROID_NDK_ROOT=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
