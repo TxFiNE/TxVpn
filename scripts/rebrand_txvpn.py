@@ -119,4 +119,143 @@ with Image.open(target_logo).convert("RGBA") as source:
         legacy.alpha_composite(tile, ((legacy_size-tile.width)//2, (legacy_size-tile.height)//2))
         legacy.save(folder / "ic_launcher.png", optimize=True)
 
+
+# Rebuild the actual phone and desktop UI palette. The home screen has a
+# separate palette from ThemeData; changing only app.dart leaves most of the
+# visible app in the upstream purple/navy colors.
+replace(app / "lib/ui/app.dart", [
+    ("Color(0xFF5B5BD6)", "Color(0xFF7B8490)"),
+    ("Color(0xFF111218)", "Color(0xFF101316)"),
+    ("Color(0xFFF5F5FA)", "Color(0xFFF4F6F7)"),
+    ("Color(0xFF1A1B23)", "Color(0xFF1A2025)"),
+    ("Color(0xFF15161D)", "Color(0xFF20262B)"),
+    ("Color(0xFFECECF4)", "Color(0xFFE8ECEF)"),
+])
+replace(app / "lib/ui/widgets.dart", [
+    ("static const top = Color(0xFF141B3D);", "static const top = Color(0xFF252B31);"),
+    ("static const bottom = Color(0xFF070A18);", "static const bottom = Color(0xFF101316);"),
+    ("static const connected = Color(0xFF10D9A0);", "static const connected = Color(0xFF54B88A);"),
+    ("static const busy = Color(0xFFFFB547);", "static const busy = Color(0xFFD5A75A);"),
+    ("static const error = Color(0xFFFF5C7A);", "static const error = Color(0xFFD97878);"),
+    ("static const idle = Color(0xFF7C83FF);", "static const idle = Color(0xFF9AA4AE);"),
+    ("static const muted = Color(0xFF9AA3C7);", "static const muted = Color(0xFFB2BAC2);"),
+])
+replace(app / "lib/ui/overview_page.dart", [
+    ("second: Color(0xFF2EA8FF)", "second: Color(0xFF77838E)"),
+    ("third: Color(0xFFB45CFF)", "third: Color(0xFFABB4BC)"),
+    ("discOff: [Color(0xFF262E5A), Color(0xFF161C3C)]", "discOff: [Color(0xFF303840), Color(0xFF1B2228)]"),
+    ("top: Color(0xFFE9EEFF)", "top: Color(0xFFF0F2F4)"),
+    ("bottom: Color(0xFFF9FAFF)", "bottom: Color(0xFFFAFBFC)"),
+    ("text: Color(0xFF151A35)", "text: Color(0xFF252B31)"),
+    ("muted: Color(0xFF646C92)", "muted: Color(0xFF68727C)"),
+    ("cardBorder: Color(0x12202A66)", "cardBorder: Color(0x1A303840)"),
+    ("idle: Color(0xFF6A5CF0)", "idle: Color(0xFF77838E)"),
+    ("connected: Color(0xFF0DB37C)", "connected: Color(0xFF2F8C68)"),
+    ("busy: Color(0xFFF08C00)", "busy: Color(0xFFB98235)"),
+    ("error: Color(0xFFE5484D)", "error: Color(0xFFC95C5C)"),
+    ("second: Color(0xFF38B6FF)", "second: Color(0xFF9AA4AE)"),
+    ("third: Color(0xFFFF7EB6)", "third: Color(0xFFBEC5CB)"),
+    ("discOff: [Colors.white, Color(0xFFF0F2FF)]", "discOff: [Colors.white, Color(0xFFE8ECEF)]"),
+    ("discOffEdge: Color(0x336A5CF0)", "discOffEdge: Color(0x33303840)"),
+    ("_UpdateNotice(core: core, settings: settings, palette: p),", "const SizedBox.shrink(),"),
+])
+# Config terminology in English and Persian. Provider identity remains disclosed
+# in the onboarding/attribution copy; the UI does not pretend the service is
+# independent of its upstream provider.
+for language, pairs in {
+    "en": [
+        ('"appTitle": "Arman VPN"', '"appTitle": "TxVPN"'),
+        ('"navAccounts": "Accounts"', '"navAccounts": "Config"'),
+        ('"addAccount": "Add account"', '"addAccount": "Add config"'),
+        ('"accountsGuide": "Each Firefox Account has {size} of data a month. You can add several: when one runs out, the app moves to the next one by itself."', '"accountsGuide": "Each linked provider account has {size} of data a month. You can add several: when one runs out, the app moves to the next one by itself."'),
+        ('"accountsGuideUnlimited": "Firefox Accounts have unlimited data at the moment."', '"accountsGuideUnlimited": "Linked provider accounts have unlimited data at the moment."'),
+        ('"createAccountTitle": "Don\'t have a Firefox Account?"', '"createAccountTitle": "Need a provider account?"'),
+        ('"createAccountHint": "Create one for free at accounts.firefox.com, then come back and press Add account."', '"createAccountHint": "Create an account with the service provider at accounts.firefox.com, then return and choose Add config."'),
+    ],
+    "fa": [
+        ('"appTitle": "Arman VPN"', '"appTitle": "TxVPN"'),
+        ('"navAccounts": "حساب‌ها"', '"navAccounts": "Config"'),
+        ('"addAccount": "افزودن حساب"', '"addAccount": "افزودن کانفیگ"'),
+        ('"accountsGuide": "هر حساب Firefox ماهی {size} حجم دارد. می‌توانید چند حساب اضافه کنید؛ وقتی حجم یکی تمام شود، برنامه خودش به حساب بعدی می‌رود."', '"accountsGuide": "هر حساب متصل به ارائه‌دهنده سرویس ماهانه {size} حجم دارد. می‌توانید چند مورد اضافه کنید تا پس از اتمام سهمیه، برنامه به مورد بعدی برود."'),
+        ('"accountsGuideUnlimited": "حجم ماهانه حساب‌های Firefox در حال حاضر نامحدود است."', '"accountsGuideUnlimited": "حجم ماهانه حساب‌های متصل به ارائه‌دهنده سرویس در حال حاضر نامحدود است."'),
+        ('"createAccountTitle": "حساب Firefox ندارید؟"', '"createAccountTitle": "به حساب ارائه‌دهنده سرویس نیاز دارید؟"'),
+        ('"createAccountHint": "در accounts.firefox.com یک حساب رایگان بسازید، بعد برگردید و «افزودن حساب» را بزنید."', '"createAccountHint": "در وب‌سایت ارائه‌دهنده سرویس یک حساب بسازید، سپس برگردید و «افزودن کانفیگ» را انتخاب کنید. نشانی سرویس: accounts.firefox.com"'),
+    ],
+}.items():
+    replace(app / f"lib/l10n/app_{language}.arb", pairs)
+
+# Remove the visible sign-in-method selector and the top-right backup overflow
+# menu from the Config page. Keep provider account controls and required
+# service attribution intact.
+replace(app / "lib/ui/accounts_page.dart", [
+    ("            BackupMenuButton(core: core),", "            const SizedBox.shrink(),"),
+    ("          _SignInMethodRow(settings: settings),", "          const SizedBox.shrink(),"),
+])
+
+
+# The old app's About page exposes a manual update-check/download control.
+# This product build intentionally removes that UI entry point as requested.
+about_path = app / "lib/ui/about_page.dart"
+if about_path.is_file():
+    import re
+    about = about_path.read_text(encoding="utf-8")
+    about, removed = re.subn(
+        r"\n\s*// The result and the Download button under the title, so a\n"
+        r"\s*// phone's narrow screen keeps the text readable\.\n"
+        r".*?(?=\n\s*const Divider\(height: 24\),\n\s*Row\()",
+        "\n              const SizedBox.shrink(),",
+        about,
+        count=1,
+        flags=re.S,
+    )
+    if removed:
+        about_path.write_text(about, encoding="utf-8")
+
+# Replace account-card overflow menus with visible refresh/remove actions.
+# This removes the three-dot control without taking away either operation.
+replace(app / "lib/ui/accounts_page.dart", [
+    ("""              PopupMenuButton<String>(
+                tooltip: l.more,
+                enabled: !busy,
+                onSelected: (v) => switch (v) {
+                  'refresh' => runShowingErrors(
+                    context,
+                    () => core.refreshQuota(a),
+                  ),
+                  'remove' => _remove(context),
+                  _ => null,
+                },
+                itemBuilder: (_) => [
+                  PopupMenuItem(
+                    value: 'refresh',
+                    child: ListTile(
+                      leading: const Icon(Icons.sync_rounded),
+                      title: Text(l.refreshQuota),
+                    ),
+                  ),
+                  PopupMenuItem(
+                    value: 'remove',
+                    child: ListTile(
+                      leading: const Icon(Icons.delete_outline_rounded),
+                      title: Text(l.remove),
+                    ),
+                  ),
+                ],
+              ),""", """              IconButton(
+                tooltip: l.refreshQuota,
+                onPressed: busy
+                    ? null
+                    : () => runShowingErrors(
+                        context,
+                        () => core.refreshQuota(a),
+                      ),
+                icon: const Icon(Icons.sync_rounded),
+              ),
+              IconButton(
+                tooltip: l.remove,
+                onPressed: busy ? null : () => _remove(context),
+                icon: const Icon(Icons.delete_outline_rounded),
+              ),"""),
+])
+
 print(f"Prepared TxVPN source and applied repository branding at {root}")
