@@ -124,6 +124,7 @@ except OSError:
         source.save(target_logo, format="PNG", optimize=True)
 
 res = app / "android/app/src/main/res"
+with source:
     for density, scale in [("mdpi", 1), ("hdpi", 1.5), ("xhdpi", 2),
                            ("xxhdpi", 3), ("xxxhdpi", 4)]:
         size = round(108 * scale)
