@@ -1,15 +1,15 @@
-# TxVPN CFG Manager
+# TxVPN Config Manager
 
-A separate Flutter Android UI prototype that shares TxVPN's graphite/silver visual identity.
+A separate Flutter Android utility for creating and sharing ZIP configuration packages.
 
-## Current scope
-- System, light, and dark appearance modes.
-- Subscription policy fields for validity (days), data allowance (GB), and allowed devices.
-- Positive-number validation and a request preview.
-- No collection or storage of account passwords.
+## Included in ZIP v1
+- `manifest.json`: package format/version, local config ID, display name, creation time, requested validity, quota, device count, and template status.
+- `profile.conf`: a placeholder only; it contains no server endpoint, private key, account token, or password.
 
-## Not production-ready
-This is a UI prototype. It does not create or sign TXcfg files, authenticate provider accounts, meter traffic, or enforce quotas/device limits. Those functions require a deployed TxVPN backend and an authorized provider integration. The server must be the source of truth for shared usage and subscription status.
+## Important limitations
+ZIP v1 is a **template and metadata container**, not a working VPN profile or active subscription. The main TxVPN client does not yet import this custom ZIP format. The requested quota, expiry, and device count are descriptive values only; a trusted backend must issue a signed profile and enforce those limits. The existing VPN client sign-in and connection flow remains separate and must use the provider's supported authentication process.
+
+Never place account passwords or private credentials in the package.
 
 ## Build
 The repository Android workflow generates the Android platform project with Flutter and builds this app alongside TxVPN.

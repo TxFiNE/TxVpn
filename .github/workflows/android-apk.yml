@@ -1,6 +1,8 @@
 name: Build TxVPN and CFG Manager Android APKs
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -110,6 +112,10 @@ jobs:
         run: |
           set -euo pipefail
           cp "$GITHUB_WORKSPACE/cfg-manager/lib/main.dart" "$RUNNER_TEMP/txvpn-cfg-manager/lib/main.dart"
+
+      - name: Add ZIP and sharing dependencies
+        working-directory: ${{ runner.temp }}/txvpn-cfg-manager
+        run: flutter pub add archive path_provider share_plus
 
       - name: Resolve CFG Manager dependencies
         working-directory: ${{ runner.temp }}/txvpn-cfg-manager
