@@ -296,8 +296,6 @@ replace(app / "lib/l10n/app_en.arb", [
     ('"waitingForAccount": "Add a Firefox Account on the Accounts page to connect."', '"waitingForAccount": "Add a config on the Config page to connect."'),
     ('"waitingForEnabledAccount": "All accounts are turned off. Turn one on in Accounts."', '"waitingForEnabledAccount": "All configs are turned off. Turn one on in Config."'),
     ('"signInIntro": "Sign in with a Firefox Account."', '"signInIntro": "Sign in with your Mozilla account."'),
-    ('"createAccountTitle": "Don\\'t have a Firefox Account?"', '"createAccountTitle": "Need a Mozilla account?"'),
-    ('"createAccountHint": "Create one for free at accounts.firefox.com, then come back and press Add account."', '"createAccountHint": "Create an account at accounts.firefox.com, then return and choose Add config."'),
 ])
 replace(app / "lib/l10n/app_fa.arb", [
     ('"navAccounts": "حساب‌ها"', '"navAccounts": "Config"'),
