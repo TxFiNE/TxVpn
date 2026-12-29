@@ -192,4 +192,70 @@ replace(app / "lib/ui/accounts_page.dart", [
     ("          _SignInMethodRow(settings: settings),", "          const SizedBox.shrink(),"),
 ])
 
+
+# The old app's About page exposes a manual update-check/download control.
+# This product build intentionally removes that UI entry point as requested.
+about_path = app / "lib/ui/about_page.dart"
+if about_path.is_file():
+    import re
+    about = about_path.read_text(encoding="utf-8")
+    about, removed = re.subn(
+        r"\\n\\s*// The result and the Download button under the title, so a\\n"
+        r"\\s*// phone's narrow screen keeps the text readable\\.\\n"
+        r".*?(?=\\n\\s*const Divider\\(height: 24\\),\\n\\s*Row\\()",
+        "\\n              const SizedBox.shrink(),",
+        about,
+        count=1,
+        flags=re.S,
+    )
+    if removed:
+        about_path.write_text(about, encoding="utf-8")
+
+# Replace account-card overflow menus with visible refresh/remove actions.
+# This removes the three-dot control without taking away either operation.
+replace(app / "lib/ui/accounts_page.dart", [
+    ("""              PopupMenuButton<String>(
+                tooltip: l.more,
+                enabled: !busy,
+                onSelected: (v) => switch (v) {
+                  'refresh' => runShowingErrors(
+                    context,
+                    () => core.refreshQuota(a),
+                  ),
+                  'remove' => _remove(context),
+                  _ => null,
+                },
+                itemBuilder: (_) => [
+                  PopupMenuItem(
+                    value: 'refresh',
+                    child: ListTile(
+                      leading: const Icon(Icons.sync_rounded),
+                      title: Text(l.refreshQuota),
+                    ),
+                  ),
+                  PopupMenuItem(
+                    value: 'remove',
+                    child: ListTile(
+                      leading: const Icon(Icons.delete_outline_rounded),
+                      title: Text(l.remove),
+                    ),
+                  ),
+                ],
+              ),""", """              IconButton(
+                tooltip: l.refreshQuota,
+                onPressed: busy
+                    ? null
+                    : () => runShowingErrors(
+                        context,
+                        () => core.refreshQuota(a),
+                      ),
+                icon: const Icon(Icons.sync_rounded),
+              ),
+              IconButton(
+                tooltip: l.remove,
+                onPressed: busy ? null : () => _remove(context),
+                icon: const Icon(Icons.delete_outline_rounded),
+              ),"""),
+])
+
 print(f"Prepared TxVPN source and applied repository branding at {root}")
