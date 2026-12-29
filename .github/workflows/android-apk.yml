@@ -49,7 +49,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          NDK_VERSION="$(python -c 'import re,pathlib,os; p=pathlib.Path(os.environ["SOURCE_ROOT"])/"app/android/app/build.gradle.kts"; s=p.read_text(); m=re.search(r"ndkVersion\\s*=\\s*[\"\\x27]([^\"\\x27]+)", s); print(m.group(1) if m else "27.0.12077973")')"
+          NDK_VERSION="$(sed -nE 's/.*ndkVersion[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' "$SOURCE_ROOT/app/android/app/build.gradle.kts" | head -n1)"
+          if [[ -z "$NDK_VERSION" ]]; then NDK_VERSION="27.0.12077973"; fi
           yes | sdkmanager --licenses >/dev/null
           sdkmanager "ndk;$NDK_VERSION"
           echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
