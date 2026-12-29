@@ -28,10 +28,10 @@ replace(app / "pubspec.yaml", [
 pubspec = app / "pubspec.yaml"
 pubspec_text = pubspec.read_text(encoding="utf-8")
 def fix_version(match):
-    builds = re.findall(r"\\+(\\d+)", match.group(0))
+    builds = re.findall(r"\+(\d+)", match.group(0))
     build = builds[-1] if builds else "1"
     return f"version: 0.1.0+{build}"
-pubspec_text, version_count = re.subn(r"(?m)^version:\\s*.*$", fix_version, pubspec_text, count=1)
+pubspec_text, version_count = re.subn(r"(?m)^version:\s*.*$", fix_version, pubspec_text, count=1)
 if version_count != 1:
     raise SystemExit("Could not find a single Flutter version line in pubspec.yaml")
 pubspec.write_text(pubspec_text, encoding="utf-8")
