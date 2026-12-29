@@ -285,4 +285,35 @@ replace(app / "lib/ui/accounts_page.dart", [
               ),"""),
 ])
 
+
+# Config-first copy in the account/config screens. The underlying supported
+# provider sign-in and its Mozilla attribution remain intact.
+replace(app / "lib/l10n/app_en.arb", [
+    ('"navAccounts": "Accounts"', '"navAccounts": "Config"'),
+    ('"addAccount": "Add account"', '"addAccount": "Add config"'),
+    ('"noAccounts": "No accounts yet"', '"noAccounts": "No configs yet"'),
+    ('"noAccountsHint": "Add a Firefox Account to connect."', '"noAccountsHint": "Add a config to connect."'),
+    ('"waitingForAccount": "Add a Firefox Account on the Accounts page to connect."', '"waitingForAccount": "Add a config on the Config page to connect."'),
+    ('"waitingForEnabledAccount": "All accounts are turned off. Turn one on in Accounts."', '"waitingForEnabledAccount": "All configs are turned off. Turn one on in Config."'),
+    ('"signInIntro": "Sign in with a Firefox Account."', '"signInIntro": "Sign in with your Mozilla account."'),
+    ('"createAccountTitle": "Don\\'t have a Firefox Account?"', '"createAccountTitle": "Need a Mozilla account?"'),
+    ('"createAccountHint": "Create one for free at accounts.firefox.com, then come back and press Add account."', '"createAccountHint": "Create an account at accounts.firefox.com, then return and choose Add config."'),
+])
+replace(app / "lib/l10n/app_fa.arb", [
+    ('"navAccounts": "حساب‌ها"', '"navAccounts": "Config"'),
+    ('"addAccount": "افزودن حساب"', '"addAccount": "افزودن کانفیگ"'),
+    ('"noAccounts": "هنوز حسابی نیست"', '"noAccounts": "هنوز کانفیگی اضافه نشده"'),
+    ('"noAccountsHint": "برای اتصال یک Firefox Account اضافه کنید."', '"noAccountsHint": "برای اتصال، یک کانفیگ اضافه کنید."'),
+    ('"waitingForAccount": "برای اتصال، در بخش حساب‌ها یک Firefox Account اضافه کنید."', '"waitingForAccount": "برای اتصال، از بخش Config یک کانفیگ اضافه کنید."'),
+    ('"waitingForEnabledAccount": "همه حساب‌ها خاموش هستند. یکی را در صفحه حساب‌ها روشن کنید."', '"waitingForEnabledAccount": "همه کانفیگ‌ها خاموش هستند. یکی را در بخش Config روشن کنید."'),
+    ('"signInIntro": "با Firefox Account وارد شوید."', '"signInIntro": "با حساب Mozilla وارد شوید."'),
+    ('"createAccountTitle": "حساب Firefox ندارید؟"', '"createAccountTitle": "حساب Mozilla ندارید؟"'),
+    ('"createAccountHint": "در accounts.firefox.com یک حساب رایگان بسازید، بعد برگردید و «افزودن حساب» را بزنید."', '"createAccountHint": "در accounts.firefox.com حساب بسازید، سپس برگردید و «افزودن کانفیگ» را انتخاب کنید."'),
+])
+# Use a config-document symbol for the empty state instead of the upstream
+# generic group/account glyph.
+replace(app / "lib/ui/widgets.dart", [
+    ("Icons.group_add_outlined,", "Icons.description_outlined,"),
+])
+
 print(f"Prepared TxVPN source and applied repository branding at {root}")
