@@ -12,7 +12,7 @@ jobs:
     timeout-minutes: 90
     steps:
       - name: Checkout TxVPN build scripts
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Download pinned upstream source
         shell: bash
@@ -31,13 +31,13 @@ jobs:
         run: python scripts/rebrand_txvpn.py "$SOURCE_ROOT"
 
       - name: Set up Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
 
       - name: Set up Go from the core module
         uses: actions/setup-go@v5
