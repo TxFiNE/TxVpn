@@ -27,7 +27,10 @@ jobs:
           test -f "$RUNNER_TEMP/upstream/arman-vpn-client-1.0.24/core/go.mod"
           test -f "$RUNNER_TEMP/upstream/arman-vpn-client-1.0.24/app/pubspec.yaml"
 
-      - name: Apply TxVPN package identity and neutral theme
+      - name: Install image tooling for TxVPN branding
+        run: python -m pip install --disable-pip-version-check Pillow
+
+      - name: Apply TxVPN package identity and real mobile branding
         run: python scripts/rebrand_txvpn.py "$SOURCE_ROOT"
 
       - name: Set up Java
