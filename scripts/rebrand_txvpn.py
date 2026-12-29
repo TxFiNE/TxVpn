@@ -200,10 +200,10 @@ if about_path.is_file():
     import re
     about = about_path.read_text(encoding="utf-8")
     about, removed = re.subn(
-        r"\\n\\s*// The result and the Download button under the title, so a\\n"
-        r"\\s*// phone's narrow screen keeps the text readable\\.\\n"
+        r"\n\\s*// The result and the Download button under the title, so a\\n"
+        r"\s*// phone's narrow screen keeps the text readable\\.\\n"
         r".*?(?=\\n\\s*const Divider\\(height: 24\\),\\n\\s*Row\\()",
-        "\\n              const SizedBox.shrink(),",
+        "\n              const SizedBox.shrink(),",
         about,
         count=1,
         flags=re.S,
