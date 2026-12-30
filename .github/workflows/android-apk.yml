@@ -1,4 +1,4 @@
-name: Build TxVPN and CFG Manager Android APKs
+name: Build TxVPN Android APKs
 
 on:
   push:
@@ -104,38 +104,10 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/out/TxVPN"
           cp "$SOURCE_ROOT"/app/build/app/outputs/flutter-apk/*.apk "$GITHUB_WORKSPACE/out/TxVPN/"
 
-      - name: Generate Android project for CFG Manager
-        run: flutter create --platforms=android --project-name txvpn_cfg_manager --org com.txfine "$RUNNER_TEMP/txvpn-cfg-manager"
-
-      - name: Install CFG Manager app source
-        shell: bash
-        run: |
-          set -euo pipefail
-          cp "$GITHUB_WORKSPACE/cfg-manager/lib/main.dart" "$RUNNER_TEMP/txvpn-cfg-manager/lib/main.dart"
-
-      - name: Add ZIP and sharing dependencies
-        working-directory: ${{ runner.temp }}/txvpn-cfg-manager
-        run: flutter pub add archive path_provider share_plus
-
-      - name: Resolve CFG Manager dependencies
-        working-directory: ${{ runner.temp }}/txvpn-cfg-manager
-        run: flutter pub get
-
-      - name: Build CFG Manager release APKs
-        working-directory: ${{ runner.temp }}/txvpn-cfg-manager
-        run: flutter build apk --release --split-per-abi
-
-      - name: Stage CFG Manager APKs
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p "$GITHUB_WORKSPACE/out/TxVPN-CFG-Manager"
-          cp "$RUNNER_TEMP"/txvpn-cfg-manager/build/app/outputs/flutter-apk/*.apk "$GITHUB_WORKSPACE/out/TxVPN-CFG-Manager/"
-
-      - name: Upload both APK sets
+      - name: Upload TxVPN APKs
         uses: actions/upload-artifact@v4
         with:
           name: TxVPN-Android-APKs
-          path: out/**/*.apk
+          path: out/TxVPN/*.apk
           if-no-files-found: error
           retention-days: 14
