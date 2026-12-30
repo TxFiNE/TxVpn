@@ -315,3 +315,429 @@ replace(app / "lib/ui/widgets.dart", [
 ])
 
 print(f"Prepared TxVPN source and applied repository branding at {root}")
+
+
+# TxVPN redesign: replace the old dashboard with a clean, mobile-first home.
+# Country selection and the upstream connection engine remain unchanged.
+home = r'''import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
+
+import '../app_settings.dart';
+import '../core/core_controller.dart';
+import '../core/models.dart';
+import '../l10n/app_localizations.dart';
+import 'browser_signin.dart';
+import 'widgets.dart';
+
+class OverviewPage extends StatelessWidget {
+  const OverviewPage({
+    super.key,
+    required this.core,
+    required this.settings,
+    this.onOpenServers,
+    this.onOpenAccounts,
+    this.onOpenConnection,
+    this.onOpenUpstreamProxy,
+    this.onOpenWarp,
+    this.phone = false,
+  });
+
+  final CoreController core;
+  final AppSettings settings;
+  final bool phone;
+  final VoidCallback? onOpenServers;
+  final VoidCallback? onOpenAccounts;
+  final VoidCallback? onOpenConnection;
+  final VoidCallback? onOpenUpstreamProxy;
+  final VoidCallback? onOpenWarp;
+
+  Future<void> _toggle(BuildContext context, CoreStatus status) async {
+    if (!status.proxyOn && status.totalAccounts == 0) {
+      await startAddAccount(context, core, settings);
+      return;
+    }
+    await runShowingErrors(context, () async {
+      await core.setOn(!status.proxyOn);
+      if (!status.proxyOn) {
+        unawaited(core.runTest().catchError((_) {}));
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final status = core.status!;
+    final theme = Theme.of(context);
+    final dark = theme.brightness == Brightness.dark;
+    final connected = status.proxyOn &&
+        status.state.phase == Phase.running &&
+        !status.connectPending;
+    final busy = status.connectPending ||
+        status.state.phase == Phase.starting;
+    final accent = connected
+        ? const Color(0xFF42C994)
+        : busy
+            ? const Color(0xFFE7AE55)
+            : const Color(0xFF7E9BFF);
+    final location = status.selectionName.isNotEmpty
+        ? status.selectionName
+        : status.selection.isEmpty
+            ? AppLocalizations.of(context).recommendedLocation
+            : status.selection.toUpperCase();
+    final l = AppLocalizations.of(context);
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: dark
+              ? const [Color(0xFF090D15), Color(0xFF121B2A), Color(0xFF080B12)]
+              : const [Color(0xFFF4F7FF), Color(0xFFE8EEFA), Color(0xFFF8FAFF)],
+        ),
+      ),
+      child: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 620),
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(22, 18, 22, 30),
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      width: 42,
+                      height: 42,
+                      decoration: BoxDecoration(
+                        color: accent.withValues(alpha: 0.13),
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: accent.withValues(alpha: 0.35)),
+                      ),
+                      child: Icon(Icons.shield_rounded, color: accent, size: 25),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('TxVPN',
+                              style: theme.textTheme.titleLarge?.copyWith(
+                                fontWeight: FontWeight.w900,
+                                letterSpacing: 0.4,
+                              )),
+                          Text('PRIVATE CONNECTION',
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
+                                letterSpacing: 1.8,
+                                fontWeight: FontWeight.w700,
+                              )),
+                        ],
+                      ),
+                    ),
+                    IconButton.filledTonal(
+                      tooltip: l.navSettings,
+                      onPressed: () => onOpenConnection?.call(),
+                      icon: const Icon(Icons.tune_rounded),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 34),
+                Center(
+                  child: Text(
+                    connected ? l.stateConnected : busy ? l.stateConnecting : l.tapToConnect,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: connected ? accent : theme.colorScheme.onSurface,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 20),
+                Center(
+                  child: GestureDetector(
+                    onTap: core.switchingProxy || busy
+                        ? null
+                        : () => _toggle(context, status),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 220),
+                      curve: Curves.easeOutCubic,
+                      width: 218,
+                      height: 218,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [
+                            accent.withValues(alpha: connected ? 0.34 : 0.22),
+                            accent.withValues(alpha: 0.05),
+                          ],
+                        ),
+                        border: Border.all(
+                          color: accent.withValues(alpha: 0.8),
+                          width: 2,
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: accent.withValues(alpha: connected ? 0.25 : 0.10),
+                            blurRadius: connected ? 38 : 22,
+                            spreadRadius: connected ? 4 : 0,
+                          ),
+                        ],
+                      ),
+                      child: Center(
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 220),
+                          width: 164,
+                          height: 164,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: dark ? const Color(0xFF151F30) : Colors.white,
+                            border: Border.all(
+                              color: accent.withValues(alpha: 0.65),
+                              width: 1.5,
+                            ),
+                          ),
+                          child: core.switchingProxy || busy
+                              ? Padding(
+                                  padding: const EdgeInsets.all(58),
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 3,
+                                    color: accent,
+                                  ),
+                                )
+                              : Icon(
+                                  connected ? Icons.power_settings_new_rounded : Icons.power_rounded,
+                                  size: 68,
+                                  color: accent,
+                                ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Center(
+                  child: Text(
+                    connected ? l.tapToDisconnect : l.tapToConnect,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 34),
+                _TxCard(
+                  onTap: onOpenServers,
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 48,
+                        height: 48,
+                        decoration: BoxDecoration(
+                          color: theme.colorScheme.primary.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(15),
+                        ),
+                        alignment: Alignment.center,
+                        child: status.selection.length == 2
+                            ? CountryFlag(code: status.selection, width: 34)
+                            : Icon(Icons.public_rounded,
+                                color: theme.colorScheme.primary, size: 26),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(l.navServers,
+                                style: theme.textTheme.labelMedium?.copyWith(
+                                  color: theme.colorScheme.onSurfaceVariant,
+                                )),
+                            const SizedBox(height: 3),
+                            Text(location,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.w800,
+                                )),
+                          ],
+                        ),
+                      ),
+                      Icon(Icons.chevron_right_rounded,
+                          color: theme.colorScheme.onSurfaceVariant),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _TxCard(
+                        onTap: onOpenConnection,
+                        child: const _TxShortcut(
+                          icon: Icons.network_check_rounded,
+                          title: 'Connection',
+                          subtitle: 'Network options',
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: _TxCard(
+                        onTap: onOpenWarp,
+                        child: const _TxShortcut(
+                          icon: Icons.cloud_outlined,
+                          title: 'WARP',
+                          subtitle: 'Advanced route',
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 24),
+                Center(
+                  child: Text(
+                    'Secure your connection',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _TxCard extends StatelessWidget {
+  const _TxCard({required this.child, this.onTap});
+  final Widget child;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Material(
+      color: theme.colorScheme.surface.withValues(alpha: 0.88),
+      borderRadius: BorderRadius.circular(20),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(20),
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: theme.colorScheme.outlineVariant.withValues(alpha: 0.45),
+            ),
+          ),
+          child: child,
+        ),
+      ),
+    );
+  }
+}
+
+class _TxShortcut extends StatelessWidget {
+  const _TxShortcut({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+  });
+  final IconData icon;
+  final String title;
+  final String subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Row(
+      children: [
+        Icon(icon, size: 23, color: theme.colorScheme.primary),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  )),
+              const SizedBox(height: 3),
+              Text(subtitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  )),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+'''
+(app / "lib/ui/overview_page.dart").write_text(home, encoding="utf-8")
+
+
+# Remove the account-management destination from navigation. Authentication is
+# still initiated only when the user explicitly taps Connect and no valid
+# provider account exists; no account credentials are embedded in the app.
+replace(app / "lib/ui/app.dart", [
+    ("import 'accounts_page.dart';", "import 'browser_signin.dart';"),
+    ("enum _Page { overview, servers, accounts, settings, logs, about }",
+     "enum _Page { overview, servers, settings, logs, about }"),
+    ("        _Page.accounts,\n", ""),
+    ("""            _Page.accounts => (
+              accountsIcon(Icons.people_outline_rounded),
+              accountsIcon(Icons.people_rounded),
+              l.navAccounts,
+            ),
+""", ""),
+    ("""                    _Page.accounts => AccountsPage(
+                      core: core,
+                      settings: widget.settings,
+                    ),
+""", ""),
+    ("                      onOpenAccounts: () =>\n                          setState(() => _page = _Page.accounts),",
+     "                      onOpenAccounts: () => startAddAccount(context, core, widget.settings),"),
+])
+replace(app / "lib/ui/mobile_shell.dart", [
+    ("import 'accounts_page.dart';", "import 'browser_signin.dart';"),
+    ("""    void openAccounts() => _push(
+      l.navAccounts,
+      () => AccountsPage(core: core, settings: settings),
+    );""",
+     """    void openAccounts() => startAddAccount(context, core, settings);"""),
+    ("        row(Icons.people_outline_rounded, l.navAccounts, onOpenAccounts),", ""),
+])
+
+
+# Keep the new home screen bilingual using the app's existing localization.
+replace(app / "lib/ui/overview_page.dart", [
+    ("Text('PRIVATE CONNECTION',", "Text(l.appTitle,"),
+    ("title: 'Connection',", "title: l.sectionConnection,"),
+    ("subtitle: 'Network options',", "subtitle: l.navSettings,"),
+    ("title: 'WARP',", "title: l.warp,"),
+    ("subtitle: 'Advanced route',", "subtitle: l.navServers,"),
+    ("'Secure your connection',", "l.tapToConnect,"),
+    ("child: const _TxShortcut(", "child: _TxShortcut("),
+])
+
+
+# Apply the new midnight-blue / electric-blue visual system across the app,
+# including settings, server picker, dialogs, and navigation surfaces.
+replace(app / "lib/ui/app.dart", [
+    ("seedColor: const Color(0xFF7B8490)", "seedColor: const Color(0xFF7E9BFF)"),
+    ("const Color(0xFF101316)", "const Color(0xFF0A0F18)"),
+    ("const Color(0xFFF5F6F7)", "const Color(0xFFF3F6FC)"),
+    ("const Color(0xFF1C2126)", "const Color(0xFF141E2D)"),
+    ("const Color(0xFF171C20)", "const Color(0xFF0D1522)"),
+    ("const Color(0xFFE9ECEF)", "const Color(0xFFE6ECF7)"),
+    ("BorderRadius.circular(16)", "BorderRadius.circular(20)"),
+])
