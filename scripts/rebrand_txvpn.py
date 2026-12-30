@@ -683,3 +683,36 @@ class _TxShortcut extends StatelessWidget {
 }
 '''
 (app / "lib/ui/overview_page.dart").write_text(home, encoding="utf-8")
+
+
+# Remove the account-management destination from navigation. Authentication is
+# still initiated only when the user explicitly taps Connect and no valid
+# provider account exists; no account credentials are embedded in the app.
+replace(app / "lib/ui/app.dart", [
+    ("import 'accounts_page.dart';", "import 'browser_signin.dart';"),
+    ("enum _Page { overview, servers, accounts, settings, logs, about }",
+     "enum _Page { overview, servers, settings, logs, about }"),
+    ("        _Page.accounts,\n", ""),
+    ("""            _Page.accounts => (
+              accountsIcon(Icons.people_outline_rounded),
+              accountsIcon(Icons.people_rounded),
+              l.navAccounts,
+            ),
+""", ""),
+    ("""                    _Page.accounts => AccountsPage(
+                      core: core,
+                      settings: widget.settings,
+                    ),
+""", ""),
+    ("                      onOpenAccounts: () =>\n                          setState(() => _page = _Page.accounts),",
+     "                      onOpenAccounts: () => startAddAccount(context, core, widget.settings),"),
+])
+replace(app / "lib/ui/mobile_shell.dart", [
+    ("import 'accounts_page.dart';", "import 'browser_signin.dart';"),
+    ("""    void openAccounts() => _push(
+      l.navAccounts,
+      () => AccountsPage(core: core, settings: settings),
+    );""",
+     """    void openAccounts() => startAddAccount(context, core, settings);"""),
+    ("        row(Icons.people_outline_rounded, l.navAccounts, onOpenAccounts),", ""),
+])
