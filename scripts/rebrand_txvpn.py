@@ -716,3 +716,15 @@ replace(app / "lib/ui/mobile_shell.dart", [
      """    void openAccounts() => startAddAccount(context, core, settings);"""),
     ("        row(Icons.people_outline_rounded, l.navAccounts, onOpenAccounts),", ""),
 ])
+
+
+# Keep the new home screen bilingual using the app's existing localization.
+replace(app / "lib/ui/overview_page.dart", [
+    ("Text('PRIVATE CONNECTION',", "Text(l.appTitle,"),
+    ("title: 'Connection',", "title: l.sectionConnection,"),
+    ("subtitle: 'Network options',", "subtitle: l.navSettings,"),
+    ("title: 'WARP',", "title: l.warp,"),
+    ("subtitle: 'Advanced route',", "subtitle: l.navServers,"),
+    ("'Secure your connection',", "l.tapToConnect,"),
+    ("child: const _TxShortcut(", "child: _TxShortcut("),
+])
