@@ -728,3 +728,16 @@ replace(app / "lib/ui/overview_page.dart", [
     ("'Secure your connection',", "l.tapToConnect,"),
     ("child: const _TxShortcut(", "child: _TxShortcut("),
 ])
+
+
+# Apply the new midnight-blue / electric-blue visual system across the app,
+# including settings, server picker, dialogs, and navigation surfaces.
+replace(app / "lib/ui/app.dart", [
+    ("seedColor: const Color(0xFF7B8490)", "seedColor: const Color(0xFF7E9BFF)"),
+    ("const Color(0xFF101316)", "const Color(0xFF0A0F18)"),
+    ("const Color(0xFFF5F6F7)", "const Color(0xFFF3F6FC)"),
+    ("const Color(0xFF1C2126)", "const Color(0xFF141E2D)"),
+    ("const Color(0xFF171C20)", "const Color(0xFF0D1522)"),
+    ("const Color(0xFFE9ECEF)", "const Color(0xFFE6ECF7)"),
+    ("BorderRadius.circular(16)", "BorderRadius.circular(20)"),
+])
