@@ -5,7 +5,7 @@
 </p>
 
 <h1 align="center">TxVPN</h1>
-<p align="center"><strong>Android VPN client and ZIP configuration-package manager</strong></p>
+<p align="center"><strong>Android VPN client with a redesigned connection dashboard</strong></p>
 <p align="center">
   <img alt="Platform" src="https://img.shields.io/badge/platform-Android-3DDC84?logo=android&logoColor=white" />
   <img alt="UI" src="https://img.shields.io/badge/UI-Flutter-02569B?logo=flutter&logoColor=white" />
@@ -15,50 +15,45 @@
 
 ## فارسی
 
-TxVPN یک پروژه اندرویدی در حال توسعه است؛ با رابط تیره گرافیتی و حالت روشن، و پشتیبانی از فارسی و انگلیسی.
+TxVPN یک کلاینت VPN اندرویدی با داشبورد جدید، طراحی تیره/روشن و پشتیبانی از فارسی و انگلیسی است.
 
-### اجزای پروژه
-- **TxVPN:** کلاینت اندرویدی Flutter با هسته VPN پروژه بالادستی.
-- **TxVPN Config Manager:** ابزار جداگانه برای ساخت بسته ZIP تنظیمات و اشتراک‌گذاری آن.
+### طراحی و قابلیت‌ها
+- صفحه اصلی جدید با دکمه اتصال بزرگ و نمایش وضعیت اتصال
+- انتخاب کشور و سرور از فهرست واقعی هسته VPN حفظ شده است.
+- گزینه‌های تأخیر، انتخاب سریع‌ترین موقعیت و تنظیمات شبکه در هسته موجود باقی می‌مانند.
+- صفحه مدیریت حساب/کانفیگ از منوی اصلی حذف شده است.
+- برای اتصال، در صورت نیاز ورود رسمی ارائه‌دهنده از داخل برنامه انجام می‌شود.
 
-### وضعیت بسته ZIP
-نسخه فعلی Config Manager یک فایل ZIP با دو فایل `manifest.json` و `profile.conf` نمونه می‌سازد. این بسته فعلاً **قالب و فراداده تنظیمات** است، نه اشتراک فعال و نه اطلاعات اتصال قابل استفاده. برنامه اصلی هنوز واردکننده این قالب اختصاصی را ندارد.
+**نکته ورود:** برنامه از حسابی که کاربر خودش از مسیر رسمی ارائه‌دهنده تأیید می‌کند استفاده می‌کند. رمز عبور یا ایمیل ثابت در APK یا سورس ذخیره نمی‌شود. نمی‌توان یک حساب Mozilla را بدون اجازه و سازوکار رسمی ارائه‌دهنده به‌صورت پیش‌فرض به همه نسخه‌های برنامه متصل کرد.
 
-ورود حساب و اتصال موجود در کلاینت حفظ می‌شود. حساب کاربری باید از مسیر رسمی ارائه‌دهنده تأیید شود؛ ایمیل و رمز عبور نباید داخل ZIP ذخیره شوند. فایل محلی به‌تنهایی نمی‌تواند محدودیت حجم، تعداد دستگاه یا تاریخ انقضا را اعمال کند. این محدودیت‌ها به بک‌اند مورد اعتماد و اتصال مجاز ارائه‌دهنده نیاز دارند.
-
-### شفافیت و مجوز
-کلاینت بر پایه یک پروژه متن‌باز بالادستی ساخته شده است. وابستگی ارائه‌دهنده و اعلان‌های حقوقی باید شفاف بمانند و مجوزها و اعلان‌های کپی‌رایت بالادستی حفظ شوند.
+این پروژه بر پایه یک پروژه متن‌باز بالادستی ساخته شده است؛ وابستگی سرویس و اعلان‌های قانونی آن شفاف باقی می‌مانند و مجوز GPL-3.0 و اعلان‌های کپی‌رایت حفظ می‌شوند.
 
 ## English
 
-TxVPN is an Android project in development, with a graphite dark theme, a light theme, and Persian/English localization.
+TxVPN is an Android VPN client with a redesigned home dashboard, dark/light themes, and Persian/English localization.
 
-### Components
-- **TxVPN:** Flutter Android client built on an upstream VPN core.
-- **TxVPN Config Manager:** a separate utility that creates and shares ZIP configuration packages.
+### UI and features
+- New home screen with a prominent connect control and live connection state
+- Existing live country/server selection remains available.
+- Existing latency, fastest-location, and network options remain part of the upstream engine.
+- The account/config management page is removed from primary navigation.
+- When authentication is required, the app uses the provider's supported sign-in flow.
 
-### ZIP package status
-The current Config Manager creates a ZIP containing `manifest.json` and a placeholder `profile.conf`. This is **configuration metadata/template only**—not an active subscription or usable tunnel profile. The main client does not yet import this custom ZIP format.
+**Sign-in:** TxVPN uses an account that the user authenticates through the provider's supported process. No fixed email or password is embedded in the APK or repository. A Mozilla account cannot be silently assigned as a default account across app installs without an authorized provider flow.
 
-The existing supported account sign-in and connection flow remains in the client. Accounts must be authenticated through the provider's supported flow; passwords must never be stored in ZIP files. A local package cannot enforce quota, device count, or expiry. Those require a trusted backend and an authorized provider integration.
+This project is based on an upstream open-source project. Provider dependencies and required legal notices remain transparent; preserve GPL-3.0 and upstream copyright notices.
 
-### Attribution and license
-The client is based on an upstream open-source project. Provider dependencies and required legal notices must remain transparent, and upstream copyright and license notices must be preserved.
-
-## Build Android APKs
+## Build Android APK
 
 1. Open the **Actions** tab.
-2. Select **Build TxVPN and CFG Manager Android APKs**.
-3. Choose **Run workflow** (the workflow also runs after pushes to `main`).
-4. Wait for a successful run, then download **TxVPN-Android-APKs**.
-5. Extract the artifact. APKs are grouped into **TxVPN/** and **TxVPN-CFG-Manager/**.
+2. Select **Build TxVPN Android APKs**.
+3. Choose **Run workflow** or wait for a push to `main`.
+4. After a successful run, download **TxVPN-Android-APKs**.
 
 Artifacts are retained for 14 days.
 
 ## Repository layout
 - `.github/workflows/android-apk.yml`
-- `cfg-manager/lib/main.dart`
-- `cfg-manager/README.md`
 - `scripts/rebrand_txvpn.py`
 - `TXVPN-PRODUCT-REQUIREMENTS.md`
 - `README.md`
